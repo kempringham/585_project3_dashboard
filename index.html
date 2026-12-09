@@ -61,6 +61,7 @@ main{max-width:1100px; margin:0 auto; padding:28px 20px 60px;}
   border:1px solid var(--border); box-shadow:0 1px 3px rgba(16,24,40,.04);
 }
 .card h2{margin:0 0 12px; font-size:21px; font-weight:700;}
+
 .card h3{margin:18px 0 10px; font-size:16px; font-weight:700;}
 .card p{line-height:1.55; color:var(--text); margin:0 0 10px;}
 .muted{color:var(--muted);}
@@ -91,14 +92,13 @@ main{max-width:1100px; margin:0 auto; padding:28px 20px 60px;}
 .vchart-plot{position:relative; flex:1; border-left:1px solid var(--border); border-bottom:1px solid var(--border);}
 .vchart-plot .vgrid{position:absolute; left:0; right:0; height:1px; background:var(--border); opacity:.8;}
 .vchart-bars{position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:space-around; padding:0 14px;}
-.vbar-col{flex:1; max-width:120px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; cursor:pointer;}
+.vbar-col{flex:1; max-width:120px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;}
 .vbar{width:62%; min-height:2px; border-radius:6px 6px 0 0; position:relative; transition:filter .1s;}
-.vbar-col:hover .vbar{filter:brightness(1.08);}
+.vbar-clickable{cursor:pointer;}
+.vbar-clickable:hover{filter:brightness(1.08);}
 .vbar-label{position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:6px; white-space:nowrap; font-size:13px; font-weight:700; color:var(--text);}
 .vchart-xlabels{display:flex; padding:10px 14px 0; font-size:13px; font-weight:600; text-align:center;}
 .vchart-xlabels > div{flex:1; max-width:120px; margin:0 auto;}
-.vchart-noclick .vbar-col{cursor:default;}
-.vchart-noclick .vbar-col:hover .vbar{filter:none;}
 .chart-caption{font-size:12.5px; color:var(--muted); font-weight:600; margin:0 0 4px;}
 @media (max-width:640px){
   .vbar-label{font-size:11px;}
@@ -173,7 +173,7 @@ table.perf-table td.test-col, table.perf-table th.test-col{background:#eaf3fe;}
   <h1>Conversation Distribution and Predicted Learning</h1>
   <nav class="topnav" id="topnav">
     <div class="navbtn active" data-nav="dashboard">Conversation Overview</div>
-    <div class="navbtn" data-nav="modeling">Modeling results</div>
+    <div class="navbtn" data-nav="modeling">Modeling Results</div>
   </nav>
 </header>
 <main id="app"></main>
@@ -221,12 +221,15 @@ function verticalBarChart(bars, opts){
   const yTitleHtml = opts.yAxisTitle ? `<div class="vchart-ytitle">${esc(opts.yAxisTitle)}</div>` : "";
   const ticksHtml = tk.ticks.map(t=>`<div class="vtick" style="bottom:${(t/topTick)*100}%">${t}</div>`).join("");
   const gridHtml = tk.ticks.map(t=>`<div class="vgrid" style="bottom:${(t/topTick)*100}%"></div>`).join("");
+  const clickable = opts.clickable !== false;
   const barsHtml = bars.map((b,i)=>{
     const h = b.count>0 ? Math.max((b.count/topTick)*100, 1.2) : 0;
     const lblText = b.pctLabel ? `${b.count} (${b.pctLabel})` : `${b.count}`;
+    const barClass = "vbar" + (clickable ? " vbar-clickable" : "");
+    const barAttrs = clickable ? `data-vidx="${i}" title="${esc(b.label)}: ${esc(lblText)}"` : "";
     return `
-    <div class="vbar-col" data-vidx="${i}" title="${esc(b.label)}: ${esc(lblText)}">
-      <div class="vbar" style="height:${h}%; background:${b.color};">
+    <div class="vbar-col">
+      <div class="${barClass}" ${barAttrs} style="height:${h}%; background:${b.color};">
         <div class="vbar-label">${esc(lblText)}</div>
       </div>
     </div>`;
@@ -234,7 +237,7 @@ function verticalBarChart(bars, opts){
   const xLabelsHtml = bars.map(b=>`<div>${esc(b.label)}</div>`).join("");
 
   return `
-  <div class="vchart${opts.clickable===false?" vchart-noclick":""}">
+  <div class="vchart">
     <div class="vchart-outer">
       ${yTitleHtml}
       <div class="vchart-row">
@@ -330,14 +333,6 @@ function renderDashboard(){
     <div class="card">
       <h2>Overview</h2>
       <p>This dashboard summarizes how conversations were distributed across the number of questions discussed, shows how often each question was discussed among included conversations, and presents predicted learning outcomes at the conversation level.</p>
-      <div class="howto">
-        <h3>How to use this dashboard</h3>
-        <ol>
-          <li>Click a bar to select removed conversations or a one-, two-, or three-question group.</li>
-          <li>In the learning view, click a percentage bar to view matching conversations.</li>
-          <li>Use the navigation controls to return to the overview or reset the view.</li>
-        </ol>
-      </div>
     </div>
 
     <div class="kpi-row" style="margin-bottom:22px;">
@@ -356,14 +351,26 @@ function renderDashboard(){
     </div>
 
     <div class="card">
-      <h2>Question discussion rate</h2>
+      <h2 class="chart-title">Question Discussion Rate</h2>
       <p class="chart-caption">Based on included conversations only (${includedCount} conversations).</p>
       ${questionRateChartHtml}
     </div>
 
     <div class="card">
-      <h2>Conversation distribution</h2>
-      <p class="muted">Based on ${total} total conversations found in merged_conversations.xlsm. Click a bar to explore.</p>
+      <div class="howto">
+        <h3>How to navigate this page</h3>
+        <p class="muted" style="margin-bottom:8px;">The chart below (Conversation Distribution) is interactive:</p>
+        <ol>
+          <li>Click a bar to select removed conversations or a one-, two-, or three-question group.</li>
+          <li>In the learning view, click a percentage bar to view matching conversations.</li>
+          <li>Use the navigation controls to return to the overview or reset the view.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="chart-title">Conversation Distribution</h2>
+      <p class="chart-caption">${total} total conversations. Click a bar to explore.</p>
       ${chartHtml}
       <div class="overflow-x">
       <table class="datatable">
@@ -438,7 +445,7 @@ function renderLearning(cat){
       <button class="btn secondary" data-nav="dashboard">&larr; Back to overview</button>
     </div>
     <div class="card">
-      <h2>Predicted Learning Outcomes</h2>
+      <h2 class="chart-title">Predicted Learning Outcomes</h2>
       <p>Selected category: <strong>${esc(label)}</strong></p>
       <p class="muted">Conversation-level predicted learning score. Click a percentage bar to view the matching conversations.</p>
       ${chart.length ? barsHtml : `<div class="empty-state">No conversations in this category.</div>`}
@@ -635,7 +642,7 @@ function renderModeling(){
     </div>
 
     <div class="card">
-      <h2>Test Confusion Matrix</h2>
+      <h2 class="chart-title">Test Confusion Matrix</h2>
       <div class="cm-wrap">
         <div class="cm-grid">
           <div></div>
