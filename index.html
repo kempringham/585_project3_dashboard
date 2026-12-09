@@ -414,7 +414,7 @@ function renderLearning(cat){
     return "#eab308";
   };
 
-  const chartBars = chart.map(b=>({ label: b.label, count: b.count, color: colorFor(b.label) }));
+  const chartBars = chart.map(b=>({ label: b.label, count: b.count, color: colorFor(b.label), pctLabel: totalInCat>0 ? (Math.round((b.count/totalInCat)*1000)/10)+"%" : "0%" }));
   const barsHtml = verticalBarChart(chartBars, {yAxisTitle:"Conversations", height:220});
 
   app.innerHTML = `
