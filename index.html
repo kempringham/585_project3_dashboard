@@ -534,7 +534,7 @@ function renderDetails(cat){
   const sections = ids.map(c=>{
     const turns = D.includedTurns[c.id] || [];
     const qsum = D.questionSummary[c.id] || [];
-    const qsumRows = qsum.map(r=>`<tr><td>${esc(r.q)}</td><td>${r.v===null?"&mdash;":r.v}</td><td>${esc(r.status)}</td></tr>`).join("");
+    const qsumRows = qsum.map(r=>`<tr><td>${esc(r.q)}</td><td>${r.v===1?"Learned":"Not Learned"}</td></tr>`).join("");
     const turnHtml = turns.map(t=>`
       <div class="turn ${t.style}"><span class="spk">${esc(t.s)}</span>(Turn ${t.t}${t.q.length?", "+t.q.join(", "):""}): ${esc(t.x)}</div>
     `).join("");
@@ -547,7 +547,7 @@ function renderDetails(cat){
       <div class="conv-body">
         <div class="overflow-x">
         <table class="datatable" style="margin-bottom:14px;">
-          <thead><tr><th>Question</th><th>Predicted Learn</th><th>Status</th></tr></thead>
+          <thead><tr><th>Question</th><th>Prediction</th></tr></thead>
           <tbody>${qsumRows}</tbody>
         </table>
         </div>
