@@ -151,10 +151,12 @@ table.perf-table thead th{color:var(--muted); font-weight:700; text-transform:up
 table.perf-table td.test-col, table.perf-table th.test-col{background:#eaf3fe;}
 :root[data-theme="dark"] table.perf-table td.test-col, :root[data-theme="dark"] table.perf-table th.test-col{background:#132236;}
 .cm-wrap{display:flex; justify-content:center; margin:22px 0 10px;}
-.cm-grid{display:grid; grid-template-columns:120px 150px 150px; grid-template-rows:auto 110px 110px; gap:6px; align-items:stretch;}
+.cm-grid{display:grid; grid-template-columns:32px 120px 150px 150px; grid-template-rows:26px auto 110px 110px; gap:6px; align-items:stretch;}
 .cm-cell{border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px; border:1px solid var(--border);}
 .cm-hdr{font-size:12.5px; font-weight:700; color:var(--muted); text-align:center; display:flex; align-items:center; justify-content:center; text-transform:uppercase; letter-spacing:.03em;}
 .cm-rowlabel{font-size:12.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; justify-content:center; text-align:center; writing-mode:horizontal-tb;}
+.cm-grouplabel{font-size:12px; font-weight:800; color:var(--text); text-align:center; display:flex; align-items:center; justify-content:center; text-transform:uppercase; letter-spacing:.06em;}
+.cm-grouplabel.vertical{writing-mode:vertical-rl; transform:rotate(180deg);}
 .cm-count{font-size:30px; font-weight:800;}
 .cm-tag{font-size:12.5px; font-weight:700; letter-spacing:.03em; margin-top:4px; opacity:.75;}
 .cm-tn{background:#dbeafe; color:#1e3a8a;}
@@ -162,7 +164,7 @@ table.perf-table td.test-col, table.perf-table th.test-col{background:#eaf3fe;}
 .cm-fn{background:#fef9c3; color:#854d0e;}
 .cm-tp{background:#dcfce7; color:#14532d;}
 @media (max-width:560px){
-  .cm-grid{grid-template-columns:80px 110px 110px; grid-template-rows:auto 90px 90px;}
+  .cm-grid{grid-template-columns:22px 80px 110px 110px; grid-template-rows:20px auto 90px 90px;}
   .cm-count{font-size:24px;}
 }
 
@@ -645,26 +647,29 @@ function renderModeling(){
       <h2 class="chart-title">Test Confusion Matrix</h2>
       <div class="cm-wrap">
         <div class="cm-grid">
-          <div></div>
-          <div class="cm-hdr">Predicted 0</div>
-          <div class="cm-hdr">Predicted 1</div>
+          <div class="cm-grouplabel" style="grid-column:3/5; grid-row:1;">Predicted</div>
 
-          <div class="cm-rowlabel">Actual 0</div>
-          <div class="cm-cell cm-tn">
+          <div class="cm-hdr" style="grid-column:3; grid-row:2;">Not Learned</div>
+          <div class="cm-hdr" style="grid-column:4; grid-row:2;">Learned</div>
+
+          <div class="cm-grouplabel vertical" style="grid-column:1; grid-row:3/5;">Actual</div>
+
+          <div class="cm-rowlabel" style="grid-column:2; grid-row:3;">Not Learned</div>
+          <div class="cm-cell cm-tn" style="grid-column:3; grid-row:3;">
             <div class="cm-count">98</div>
             <div class="cm-tag">TN &middot; True Negative</div>
           </div>
-          <div class="cm-cell cm-fp">
+          <div class="cm-cell cm-fp" style="grid-column:4; grid-row:3;">
             <div class="cm-count">35</div>
             <div class="cm-tag">FP &middot; False Positive</div>
           </div>
 
-          <div class="cm-rowlabel">Actual 1</div>
-          <div class="cm-cell cm-fn">
+          <div class="cm-rowlabel" style="grid-column:2; grid-row:4;">Learned</div>
+          <div class="cm-cell cm-fn" style="grid-column:3; grid-row:4;">
             <div class="cm-count">40</div>
             <div class="cm-tag">FN &middot; False Negative</div>
           </div>
-          <div class="cm-cell cm-tp">
+          <div class="cm-cell cm-tp" style="grid-column:4; grid-row:4;">
             <div class="cm-count">43</div>
             <div class="cm-tag">TP &middot; True Positive</div>
           </div>
